@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>⛏️ TP指令训练 - Minecraft风格</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+    <style>
+        /* ===== 全局重置 & 基础 ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            background: #2d5a1b;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            background-image:
+                radial-gradient(circle at 10% 20%, #3a7a2a 2px, transparent 2px),
+                radial-gradient(circle at 30% 70%, #3a7a2a 2px, transparent 2px),
+                radial-gradient(circle at 50% 30%, #3a7a2a 2px, transparent 2px),
+                radial-gradient(circle at 70% 80%, #3a7a2a 2px, transparent 2px),
+                radial-gradient(circle at 90% 40%, #3a7a2a 2px, transparent 2px),
+                radial-gradient(circle at 20% 90%, #3a7a2a 2px, transparent 2px),
+                radial-gradient(circle at 80% 10%, #3a7a2a 2px, transparent 2px);
+            background-size: 100px 100px, 120px 120px, 80px 80px, 110px 110px, 90px 90px, 130px 130px, 100px 100px;
+            background-color: #2d5a1b;
+            position: relative;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            background: #8b7a6b;
+            padding: 24px 28px 32px;
+            border: 6px solid #5d4037;
+            border-radius: 12px;
+            box-shadow:
+                0 0 0 4px #3e2723,
+                0 8px 0 4px #3e2723,
+                0 12px 30px rgba(0, 0, 0, 0.7);
+            position: relative;
+            background-image:
+                linear-gradient(45deg, #7a6b5a 2px, transparent 2px),
+                linear-gradient(-45deg, #7a6b5a 2px, transparent 2px);
+            background-size: 20px 20px;
+            background-color: #8b7a6b;
+        }
+
+        .panel {
+            background: #b0a898;
+            border: 4px solid #6d5c4b;
+            border-radius: 8px;
+            padding: 24px 28px;
+            box-shadow: inset 0 -4px 0 #5d4c3b, inset 0 4px 0 #d0c0b0;
+            position: relative;
+            background-image:
+                linear-gradient(0deg, #a89888 2px, transparent 2px),
+                linear-gradient(90deg, #a89888 2px, transparent 2px);
+            background-size: 16px 16px;
+            background-color: #b0a898;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 28px;
+            color: #ffd54f;
+            text-shadow:
+                3px 3px 0 #5d4037,
+                6px 6px 0 rgba(0, 0, 0, 0.4);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            word-break: break-word;
+        }
+        .title .pickaxe {
+            display: inline-block;
+            transform: rotate(-10deg);
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #d0c8b8;
+            text-shadow: 2px 2px 0 #3e2723;
+            margin-bottom: 18px;
+            letter-spacing: 1px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .step-dot {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            color: #6d5c4b;
+            background: #d0c8b8;
+            padding: 4px 12px 4px 8px;
+            border: 3px solid #6d5c4b;
+            border-radius: 20px;
+            box-shadow: inset 0 -3px 0 #5d4c3b;
+            transition: all 0.2s;
+        }
+        .step-dot.active {
+            background: #ffd54f;
+            border-color: #f9a825;
+            color: #3e2723;
+            box-shadow: inset 0 -3px 0 #f9a825, 0 0 12px rgba(255, 213, 79, 0.5);
+        }
+        .step-dot.done {
+            background: #81c784;
+            border-color: #388e3c;
+            color: #1b3a1b;
+            box-shadow: inset 0 -3px 0 #388e3c;
+        }
+        .step-dot .num {
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .content {
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 6px 0;
+        }
+
+        .hint-text {
+            font-size: 13px;
+            color: #3e2723;
+            text-align: center;
+            line-height: 1.8;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 2px solid #8d7a6a;
+            width: 100%;
+        }
+        .hint-text .highlight {
+            color: #ffd54f;
+            background: #3e2723;
+            padding: 2px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 16px;
+            letter-spacing: 1px;
+            border: 2px solid #f9a825;
+            box-shadow: 0 0 12px rgba(255, 213, 79, 0.3);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 460px;
+        }
+        .input-group label {
+            font-size: 11px;
+            color: #3e2723;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .input-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mc-input {
+            flex: 1;
+            min-width: 180px;
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 14px;
+            padding: 12px 16px;
+            background: #f5efe8;
+            border: 4px solid #6d5c4b;
+            border-radius: 6px;
+            color: #2d1f14;
+            outline: none;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            letter-spacing: 0.5px;
+        }
+        .mc-input:focus {
+            border-color: #ffd54f;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2), 0 0 16px rgba(255, 213, 79, 0.3);
+        }
+        .mc-input::placeholder {
+            color: #9e8e7e;
+            font-size: 10px;
+        }
+        .mc-input.success {
+            border-color: #388e3c;
+            background: #e8f5e9;
+        }
+        .mc-input.error {
+            border-color: #c62828;
+            background: #ffebee;
+        }
+
+        .mc-btn {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 13px;
+            padding: 12px 22px;
+            background: #8d9e8d;
+            border: 4px solid #4a6a4a;
+            border-radius: 6px;
+            color: #f5f0e8;
+            text-shadow: 2px 2px 0 #2d3a2d;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #3a5a3a, inset 0 2px 0 #b0c8b0;
+            transition: all 0.08s linear;
+            letter-spacing: 0.5px;
+            min-width: 120px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .mc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #3a5a3a, inset 0 2px 0 #b0c8b0;
+        }
+        .mc-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #3a5a3a, inset 0 2px 0 #b0c8b0;
+        }
+        .mc-btn:disabled {
+            opacity: 0.5;
+            transform: translateY(0);
+            box-shadow: 0 4px 0 #3a5a3a, inset 0 2px 0 #b0c8b0;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .mc-btn.primary {
+            background: #4caf50;
+            border-color: #2e7d32;
+            box-shadow: 0 4px 0 #1b5e20, inset 0 2px 0 #81c784;
+        }
+        .mc-btn.primary:hover {
+            box-shadow: 0 6px 0 #1b5e20, inset 0 2px 0 #81c784;
+        }
+        .mc-btn.primary:active {
+            box-shadow: 0 2px 0 #1b5e20, inset 0 2px 0 #81c784;
+        }
+
+        .mc-btn.gold {
+            background: #f9a825;
+            border-color: #f57f17;
+            color: #3e2723;
+            text-shadow: 2px 2px 0 #e6a800;
+            box-shadow: 0 4px 0 #bf6f00, inset 0 2px 0 #ffd54f;
+        }
+        .mc-btn.gold:hover {
+            box-shadow: 0 6px 0 #bf6f00, inset 0 2px 0 #ffd54f;
+        }
+        .mc-btn.gold:active {
+            box-shadow: 0 2px 0 #bf6f00, inset 0 2px 0 #ffd54f;
+        }
+
+        .mc-btn.danger {
+            background: #c62828;
+            border-color: #8e0000;
+            box-shadow: 0 4px 0 #5a0000, inset 0 2px 0 #e57373;
+        }
+        .mc-btn.danger:hover {
+            box-shadow: 0 6px 0 #5a0000, inset 0 2px 0 #e57373;
+        }
+        .mc-btn.danger:active {
+            box-shadow: 0 2px 0 #5a0000, inset 0 2px 0 #e57373;
+        }
+
+        .timer-display {
+            font-size: 24px;
+            color: #ffd54f;
+            text-shadow: 3px 3px 0 #3e2723;
+            background: #2d1f14;
+            padding: 8px 24px;
+            border-radius: 8px;
+            border: 4px solid #5d4037;
+            display: inline-block;
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            letter-spacing: 2px;
+            min-width: 140px;
+            text-align: center;
+        }
+        .timer-label {
+            font-size: 10px;
+            color: #b0a898;
+            text-shadow: 2px 2px 0 #3e2723;
+            margin-bottom: 2px;
+        }
+
+        .feedback {
+            font-size: 12px;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-align: center;
+            width: 100%;
+            max-width: 440px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            line-height: 1.6;
+        }
+        .feedback.success {
+            background: #e8f5e9;
+            border-color: #388e3c;
+            color: #1b3a1b;
+        }
+        .feedback.error {
+            background: #ffebee;
+            border-color: #c62828;
+            color: #5a0000;
+        }
+        .feedback.info {
+            background: #e3f2fd;
+            border-color: #1565c0;
+            color: #0d2b4a;
+        }
+        .feedback.empty {
+            background: transparent;
+            border-color: transparent;
+            min-height: 20px;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 6px 0;
+        }
+        .result-stat {
+            background: #2d1f14;
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: 3px solid #5d4037;
+            color: #f5f0e8;
+            text-align: center;
+            min-width: 100px;
+        }
+        .result-stat .stat-label {
+            font-size: 9px;
+            color: #b0a898;
+        }
+        .result-stat .stat-value {
+            font-size: 20px;
+            color: #ffd54f;
+            margin-top: 4px;
+        }
+        .result-stat .stat-value.green {
+            color: #81c784;
+        }
+
+        .footer {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 9px;
+            color: #6d5c4b;
+            text-shadow: 1px 1px 0 #d0c8b8;
+            letter-spacing: 0.5px;
+            border-top: 2px solid #6d5c4b;
+            padding-top: 14px;
+        }
+        .footer span {
+            opacity: 0.7;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 14px 12px 20px;
+            }
+            .panel {
+                padding: 16px 14px;
+            }
+            .title {
+                font-size: 20px;
+            }
+            .subtitle {
+                font-size: 10px;
+            }
+            .mc-input {
+                font-size: 12px;
+                padding: 10px 12px;
+                min-width: 120px;
+            }
+            .mc-btn {
+                font-size: 11px;
+                padding: 10px 14px;
+                min-width: 80px;
+                white-space: normal;
+            }
+            .step-dot {
+                font-size: 8px;
+                padding: 3px 10px 3px 6px;
+            }
+            .timer-display {
+                font-size: 18px;
+                min-width: 100px;
+                padding: 6px 16px;
+            }
+            .hint-text {
+                font-size: 11px;
+            }
+            .hint-text .highlight {
+                font-size: 13px;
+            }
+            .feedback {
+                font-size: 10px;
+                padding: 8px 12px;
+                min-height: 36px;
+            }
+            .result-stat .stat-value {
+                font-size: 16px;
+            }
+            .input-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .input-row .mc-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .title {
+                font-size: 16px;
+            }
+            .step-indicator {
+                gap: 6px;
+            }
+            .step-dot {
+                font-size: 7px;
+                padding: 2px 8px 2px 4px;
+            }
+            .step-dot .num {
+                font-size: 9px;
+            }
+        }
+
+        @keyframes pulse-glow {
+            0%,
+            100% {
+                box-shadow: 0 0 8px rgba(255, 213, 79, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 24px rgba(255, 213, 79, 0.6);
+            }
+        }
+        .glow-pulse {
+            animation: pulse-glow 1.2s ease-in-out infinite;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in {
+            animation: fadeSlideUp 0.35s ease-out forwards;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            background: #6d5c4b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b0a898;
+            border: 2px solid #5d4c3b;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="panel">
+            <div class="title">
+                <span class="pickaxe">⛏️</span> TP指令训练
+            </div>
+            <div class="subtitle">— 肌肉记忆 · 熔岩逃生 —</div>
+
+            <div class="step-indicator" id="stepIndicator">
+                <div class="step-dot active" data-step="1">
+                    <span class="num">1</span> 输入名字
+                </div>
+                <div class="step-dot" data-step="2">
+                    <span class="num">2</span> 查看指令
+                </div>
+                <div class="step-dot" data-step="3">
+                    <span class="num">3</span> 练习
+                </div>
+                <div class="step-dot" data-step="4">
+                    <span class="num">✓</span> 结果
+                </div>
+            </div>
+
+            <div class="content" id="contentArea"></div>
+            <div class="feedback empty" id="feedback"></div>
+
+            <div class="footer">
+                <span>🧱 输入 <strong style="color:#ffd54f;">/tp 玩家名</strong> 快速传送 · 练到条件反射！</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            const contentEl = document.getElementById('contentArea');
+            const feedbackEl = document.getElementById('feedback');
+            const stepDots = document.querySelectorAll('.step-dot');
+
+            const state = {
+                step: 1,
+                friendName: '',
+                expectedCommand: '',
+                timerStart: null,
+                timerRAF: null,
+                elapsedSeconds: 0,
+                isPracticing: false,
+                isFinished: false,
+                timerStarted: false, // 是否已通过输入“/”启动计时
+            };
+
+            function formatTime(seconds) {
+                return seconds.toFixed(2) + 's';
+            }
+
+            function normalize(str) {
+                return str.trim().replace(/\s+/g, ' ').toLowerCase();
+            }
+
+            function updateStepIndicators(activeStep) {
+                stepDots.forEach((dot) => {
+                    const step = parseInt(dot.dataset.step, 10);
+                    dot.classList.remove('active', 'done');
+                    if (step === activeStep) {
+                        dot.classList.add('active');
+                    } else if (step < activeStep) {
+                        dot.classList.add('done');
+                    }
+                });
+            }
+
+            function setFeedback(message, type) {
+                feedbackEl.textContent = message || '';
+                feedbackEl.className = 'feedback ' + (type || 'empty');
+                if (!message) {
+                    feedbackEl.className = 'feedback empty';
+                }
+            }
+
+            function stopTimer() {
+                if (state.timerRAF) {
+                    cancelAnimationFrame(state.timerRAF);
+                    state.timerRAF = null;
+                }
+                state.isPracticing = false;
+            }
+
+            function startTimer() {
+                if (state.isPracticing) return;
+                state.timerStart = performance.now();
+                state.isPracticing = true;
+                state.isFinished = false;
+                state.elapsedSeconds = 0;
+                updateTimerDisplay(0);
+
+                function tick() {
+                    if (!state.isPracticing) return;
+                    const now = performance.now();
+                    const elapsed = (now - state.timerStart) / 1000;
+                    state.elapsedSeconds = elapsed;
+                    updateTimerDisplay(elapsed);
+                    state.timerRAF = requestAnimationFrame(tick);
+                }
+                state.timerRAF = requestAnimationFrame(tick);
+            }
+
+            function updateTimerDisplay(seconds) {
+                const timerEl = document.getElementById('timerDisplay');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(seconds);
+                }
+            }
+
+            function stopTimerAndGetElapsed() {
+                if (state.isPracticing) {
+                    stopTimer();
+                }
+                return state.elapsedSeconds;
+            }
+
+            function render() {
+                const step = state.step;
+                updateStepIndicators(step);
+
+                let html = '';
+                switch (step) {
+                    case 1:
+                        html = renderStep1();
+                        break;
+                    case 2:
+                        html = renderStep2();
+                        break;
+                    case 3:
+                        html = renderStep3();
+                        break;
+                    case 4:
+                        html = renderStep4();
+                        break;
+                    default:
+                        html = '<p>出错了，请刷新页面。</p>';
+                }
+
+                contentEl.innerHTML = html;
+                bindEvents(step);
+
+                if (step === 3) {
+                    // 自动聚焦，但计时不自动开始
+                    const input = document.getElementById('practiceInput');
+                    if (input) setTimeout(() => input.focus(), 100);
+                }
+            }
+
+            function renderStep1() {
+                return `
+                    <div class="fade-in" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
+                        <div class="hint-text">
+                            🎯 输入你朋友的 <strong>游戏名字</strong><br>
+                            <span style="font-size:10px;color:#5d4c3b;">（将训练 /tp 指令传送到 TA 身边）</span>
+                        </div>
+                        <div class="input-group">
+                            <div class="input-row">
+                                <input type="text" id="nameInput" class="mc-input" placeholder="例如: Steve" maxlength="32" autofocus />
+                                <button id="nameConfirmBtn" class="mc-btn primary">✅ 确认</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderStep2() {
+                const cmd = `/tp ${state.friendName}`;
+                return `
+                    <div class="fade-in" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;">
+                        <div class="hint-text" style="font-size:14px;">
+                            📝 正确的 TP 指令是：
+                            <div class="highlight" style="margin-top:10px;font-size:20px;padding:6px 18px;">
+                                ${cmd}
+                            </div>
+                            <div style="margin-top:10px;font-size:10px;color:#5d4c3b;">
+                                当掉入岩浆时，快速输入此指令传送到朋友身边 🔥
+                            </div>
+                        </div>
+                        <button id="startPracticeBtn" class="mc-btn gold" style="font-size:16px;padding:14px 32px;">
+                            ⚔️ 开始练习
+                        </button>
+                    </div>
+                `;
+            }
+
+            function renderStep3() {
+                const cmd = `/tp ${state.friendName}`;
+                const timerHtml = `
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+                        <div class="timer-label">⏱️ 用时（输入 / 开始计时）</div>
+                        <div class="timer-display" id="timerDisplay">0.00s</div>
+                    </div>
+                `;
+
+                return `
+                    <div class="fade-in" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;">
+                        <div style="font-size:11px;color:#3e2723;text-align:center;line-height:1.8;">
+                            ⚡ 在输入框中输入 <strong style="color:#c62828;">${cmd}</strong>
+                            <span style="display:block;font-size:10px;color:#5d4c3b;">（不区分大小写，按 Enter 提交）</span>
+                        </div>
+                        ${timerHtml}
+                        <div class="input-group">
+                            <div class="input-row">
+                                <input type="text" id="practiceInput" class="mc-input" placeholder="输入指令..." autofocus />
+                                <button id="practiceSubmitBtn" class="mc-btn primary">⏎ 提交</button>
+                            </div>
+                        </div>
+                        <button id="resetFromPracticeBtn" class="mc-btn danger" style="font-size:10px;padding:8px 16px;min-width:auto;">
+                            ↺ 重新开始
+                        </button>
+                    </div>
+                `;
+            }
+
+            function renderStep4() {
+                const elapsed = state.elapsedSeconds;
+                const cmd = `/tp ${state.friendName}`;
+                const isFast = elapsed < 3.0;
+                const msg = isFast ? '🔥 完美！肌肉记忆正在形成！' :
+                    elapsed < 5.0 ? '💪 不错！继续练习更快！' :
+                    '📖 多练几次，速度会越来越快！';
+
+                return `
+                    <div class="fade-in" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;">
+                        <div style="font-size:16px;color:#ffd54f;text-shadow:2px 2px 0 #3e2723;">
+                            🏆 练习完成！
+                        </div>
+                        <div class="result-stats">
+                            <div class="result-stat">
+                                <div class="stat-label">⏱️ 用时</div>
+                                <div class="stat-value ${isFast ? 'green' : ''}">${formatTime(elapsed)}</div>
+                            </div>
+                            <div class="result-stat">
+                                <div class="stat-label">📝 指令</div>
+                                <div class="stat-value" style="font-size:16px;color:#ffd54f;">${cmd}</div>
+                            </div>
+                        </div>
+                        <div class="feedback success" style="max-width:400px;font-size:12px;border-color:#ffd54f;background:rgba(255,213,79,0.15);color:#3e2723;">
+                            ${msg}
+                        </div>
+                        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+                            <button id="retryBtn" class="mc-btn primary">🔄 再练一次</button>
+                            <button id="resetAllBtn" class="mc-btn" style="background:#6d5c4b;border-color:#4a3a2a;box-shadow:0 4px 0 #3a2a1a;">🏠 重新开始</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function bindEvents(step) {
+                switch (step) {
+                    case 1:
+                        bindStep1();
+                        break;
+                    case 2:
+                        bindStep2();
+                        break;
+                    case 3:
+                        bindStep3();
+                        break;
+                    case 4:
+                        bindStep4();
+                        break;
+                }
+            }
+
+            function bindStep1() {
+                const input = document.getElementById('nameInput');
+                const btn = document.getElementById('nameConfirmBtn');
+
+                function handleConfirm() {
+                    const raw = input.value.trim();
+                    if (!raw) {
+                        setFeedback('⚠️ 请输入朋友的名字！', 'error');
+                        input.focus();
+                        return;
+                    }
+                    if (/\s/.test(raw)) {
+                        setFeedback('⚠️ 名字不能包含空格，请重新输入', 'error');
+                        input.value = raw.replace(/\s/g, '');
+                        input.focus();
+                        return;
+                    }
+                    if (raw.length > 32) {
+                        setFeedback('⚠️ 名字不能超过32个字符', 'error');
+                        input.focus();
+                        return;
+                    }
+                    state.friendName = raw;
+                    state.expectedCommand = `/tp ${raw}`;
+                    setFeedback('✅ 已确认！即将显示正确指令', 'success');
+                    state.step = 2;
+                    render();
+                }
+
+                btn.addEventListener('click', handleConfirm);
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleConfirm();
+                    }
+                });
+                setTimeout(() => input.focus(), 150);
+            }
+
+            function bindStep2() {
+                const btn = document.getElementById('startPracticeBtn');
+                btn.addEventListener('click', () => {
+                    state.step = 3;
+                    state.isPracticing = false;
+                    state.isFinished = false;
+                    state.elapsedSeconds = 0;
+                    state.timerStarted = false; // 重置计时启动标志
+                    render();
+                    // 不再自动启动计时，等待用户输入“/”
+                });
+            }
+
+            function bindStep3() {
+                const input = document.getElementById('practiceInput');
+                const submitBtn = document.getElementById('practiceSubmitBtn');
+                const resetBtn = document.getElementById('resetFromPracticeBtn');
+
+                // 监听输入事件，当用户首次输入“/”时启动计时
+                input.addEventListener('input', function onInput() {
+                    if (!state.timerStarted && this.value.startsWith('/')) {
+                        startTimer();
+                        state.timerStarted = true;
+                        // 添加脉冲动画表示计时中
+                        const timerEl = document.getElementById('timerDisplay');
+                        if (timerEl) timerEl.classList.add('glow-pulse');
+                    }
+                });
+
+                function handleSubmit() {
+                    if (state.isFinished) return;
+                    const userInput = input.value;
+                    if (!userInput.trim()) {
+                        setFeedback('✍️ 请输入指令再提交', 'info');
+                        input.focus();
+                        return;
+                    }
+
+                    const normalizedUser = normalize(userInput);
+                    const normalizedExpected = normalize(state.expectedCommand);
+
+                    if (normalizedUser === normalizedExpected) {
+                        state.isFinished = true;
+                        const elapsed = stopTimerAndGetElapsed();
+                        state.elapsedSeconds = elapsed;
+                        setFeedback(`✅ 完全正确！用时 ${formatTime(elapsed)}`, 'success');
+                        input.classList.add('success');
+                        input.classList.remove('error');
+                        // 移除脉冲
+                        const timerEl = document.getElementById('timerDisplay');
+                        if (timerEl) timerEl.classList.remove('glow-pulse');
+                        setTimeout(() => {
+                            state.step = 4;
+                            render();
+                        }, 800);
+                    } else {
+                        setFeedback(`❌ 指令不正确，再试试！ 正确格式: ${state.expectedCommand}`, 'error');
+                        input.classList.add('error');
+                        input.classList.remove('success');
+                        input.value = '';
+                        input.focus();
+                        input.style.transform = 'scale(0.98)';
+                        setTimeout(() => { input.style.transform = ''; }, 150);
+                    }
+                }
+
+                submitBtn.addEventListener('click', handleSubmit);
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSubmit();
+                    }
+                });
+
+                resetBtn.addEventListener('click', () => {
+                    stopTimer();
+                    state.step = 1;
+                    state.friendName = '';
+                    state.expectedCommand = '';
+                    state.isPracticing = false;
+                    state.isFinished = false;
+                    state.elapsedSeconds = 0;
+                    state.timerStarted = false;
+                    setFeedback('', 'empty');
+                    render();
+                });
+
+                input.addEventListener('input', () => {
+                    input.classList.remove('error', 'success');
+                    if (state.isFinished) return;
+                    setFeedback('', 'empty');
+                });
+
+                // 如果用户已经输入了“/”但计时未启动（比如从其他状态恢复），但不会发生。
+                setTimeout(() => input.focus(), 150);
+            }
+
+            function bindStep4() {
+                const retryBtn = document.getElementById('retryBtn');
+                const resetAllBtn = document.getElementById('resetAllBtn');
+
+                retryBtn.addEventListener('click', () => {
+                    state.step = 3;
+                    state.isPracticing = false;
+                    state.isFinished = false;
+                    state.elapsedSeconds = 0;
+                    state.timerStarted = false;
+                    setFeedback('', 'empty');
+                    render();
+                    // 不自动启动计时，等待输入“/”
+                });
+
+                resetAllBtn.addEventListener('click', () => {
+                    stopTimer();
+                    state.step = 1;
+                    state.friendName = '';
+                    state.expectedCommand = '';
+                    state.isPracticing = false;
+                    state.isFinished = false;
+                    state.elapsedSeconds = 0;
+                    state.timerStarted = false;
+                    setFeedback('', 'empty');
+                    render();
+                });
+            }
+
+            render();
+            setFeedback('', 'empty');
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && state.step === 3 && !state.isFinished) {
+                    const resetBtn = document.getElementById('resetFromPracticeBtn');
+                    if (resetBtn) resetBtn.click();
+                }
+            });
+
+            console.log('⛏️ TP指令训练已启动！');
+            console.log('💡 提示: 计时将从您输入 "/" 开始');
+
+        })();
+    </script>
+
+</body>
+</html>
